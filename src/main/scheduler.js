@@ -1,11 +1,11 @@
 /**
  * scheduler.js — 시간표 기반 자동 새로고침
- * 등록된 시간표 항목의 시작 시각 10분 전에 courses.startSync()를 1회 호출.
+ * 등록된 시간표 항목의 시작 시각 10분 전에 전체 새로고침을 1회 실행.
  * core.js를 거치지 않고 index.js에서 앱 시작 시 직접 구동/정리됨.
  */
 
 import { listTimetable } from './settings.js'
-import { startSync } from './courses.js'
+import { startSync } from './sync/index.js'
 
 const CHECK_INTERVAL_MS = 30_000
 const LEAD_MS = 10 * 60 * 1000
@@ -39,7 +39,8 @@ function tick() {
     if (triggered.has(key)) continue
 
     triggered.add(key)
-    startSync()
+    // 사용자가 요청한 게 아니므로 로그인이 풀려 있어도 로그인 창은 띄우지 않는다
+    startSync('all', { interactive: false })
   }
 
   if (triggered.size > 200) triggered.clear()

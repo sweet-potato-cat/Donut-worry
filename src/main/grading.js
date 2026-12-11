@@ -1,18 +1,12 @@
 /**
- * grading.js — scraper-output/grading-weights.json 읽기 전담
+ * grading.js — 동기화가 저장한 성적 반영 비율 읽기 전담
  * core.js에서만 호출됨.
  */
 
 import fs from 'fs'
-import path from 'path'
-import { app } from 'electron'
+import { DATA_FILES } from './paths.js'
 
-// process.cwd() 기준 상대 경로였던 걸 courses.js와 같은 절대 경로 기준으로 맞춤
-const GRADING_WEIGHTS_PATH = path.join(
-  app.getPath('userData'),
-  'scraper-output',
-  'grading-weights.json'
-)
+const GRADING_WEIGHTS_PATH = DATA_FILES.grading
 
 function readGradingWeights() {
   if (!fs.existsSync(GRADING_WEIGHTS_PATH)) return []

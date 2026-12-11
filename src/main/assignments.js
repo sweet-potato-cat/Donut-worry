@@ -1,16 +1,13 @@
 /**
- * assignments.js — scraper-output/assignments.json 읽기 전담
+ * assignments.js — 동기화가 저장한 과제 목록 읽기 전담
  * core.js에서만 호출됨.
  */
 
 import fs from 'fs'
-import path from 'path'
-import { app, shell } from 'electron'
+import { shell } from 'electron'
+import { DATA_FILES } from './paths.js'
 
-// process.cwd() 기준 상대 경로였던 걸 courses.js와 같은 절대 경로 기준으로
-// 맞춤(cwd는 앱이 어디서 실행됐느냐에 따라 달라져 패키징된 앱에서는 전혀 다른
-// 곳을 가리킬 수 있음 — 실제로 이 파일들은 courses.js가 쓰는 위치와 달랐다)
-const ASSIGNMENTS_PATH = path.join(app.getPath('userData'), 'scraper-output', 'assignments.json')
+const ASSIGNMENTS_PATH = DATA_FILES.assignments
 
 function readAssignments() {
   if (!fs.existsSync(ASSIGNMENTS_PATH)) return []

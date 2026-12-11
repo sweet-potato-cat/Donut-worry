@@ -40,8 +40,8 @@ export function getCredentialsStatus() {
   }
 }
 
-// 평문 비밀번호가 담긴 자격증명. scraper 자식 프로세스로 넘길 때만 사용하고
-// 렌더러로는 절대 전달하지 않음 (courses.js에서만 호출)
+// 평문 비밀번호가 담긴 자격증명. 로그인 폼 제출에만 사용하고
+// 렌더러로는 절대 전달하지 않음 (auth.js에서만 호출)
 export function getDecryptedCredentials() {
   return load()
 }

@@ -1,14 +1,13 @@
 /**
- * notices.js — scraper-output/notices.json 읽기 전담
+ * notices.js — 동기화가 저장한 공지 목록 읽기 전담
  * core.js에서만 호출됨.
  */
 
 import fs from 'fs'
-import path from 'path'
-import { app, shell } from 'electron'
+import { shell } from 'electron'
+import { DATA_FILES } from './paths.js'
 
-// process.cwd() 기준 상대 경로였던 걸 courses.js와 같은 절대 경로 기준으로 맞춤
-const NOTICES_PATH = path.join(app.getPath('userData'), 'scraper-output', 'notices.json')
+const NOTICES_PATH = DATA_FILES.notices
 
 // 공지 제목/본문에 아래 키워드가 하나라도 있으면 해당 유형 목록에 포함시킨다.
 // (하나의 공지가 여러 유형에 동시에 속할 수 있음)
@@ -17,13 +16,6 @@ const TYPE_KEYWORDS = {
   assignment: ['과제', '제출', '레포트', '리포트'],
   attendance: ['출석', '출결']
 }
-
-export const NOTICE_TYPES = [
-  { key: 'exam', label: '시험' },
-  { key: 'assignment', label: '과제' },
-  { key: 'attendance', label: '출석' },
-  { key: 'etc', label: '기타' }
-]
 
 function readNotices() {
   if (!fs.existsSync(NOTICES_PATH)) return []

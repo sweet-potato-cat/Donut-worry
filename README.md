@@ -13,7 +13,7 @@
 ## 🛠️ 주요 기능 (Key Features)
 
 ### 1. 강의 자료 자동 정제 및 다운로드
-* e-Campus 웹사이트에서 강의 자료를 스크래핑합니다.
+* e-Campus(Canvas) API로 강의자료·과제·동영상·공지 목록을 가져옵니다.
 * 의미 없는 파일명(ex: `20260124.pdf`)을 지정된 규칙(`[과목명]~~~.pdf`)으로 변환 후 과목별 디렉토리에 자동 분류 저장합니다.
 
 ### 2. 공지사항 분류 기능 및 마감 임박 순 정렬
@@ -37,15 +37,14 @@
 <div id="badges">
   <img src="https://img.shields.io/badge/Electron-47848F?style=for-the-badge&logo=electron&logoColor=white"/>
   <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB"/>
-  <img src="https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white"/>
 </div>
 
 | 분류 | 기술 스택 | 선택 이유 (Rethinking) |
 | :--- | :--- | :--- |
 | **App Framework** | Electron + React | 웹 기술(HTML/CSS/JS)을 활용하여 독창적인 도넛 형태의 UI를 크로스플랫폼(Mac/Windows) 환경에서 유연하게 구현하기 위해 채택 |
-| **Scraper** | Playwright | e-Campus의 세션 유지 및 강의 자료/동영상 트래킹을 가장 안정적으로 자동화할 수 있는 강력한 브라우저 자동화 도구 |
-| **Local Storage** | JSON files | 설정, 시간표, 스크래핑 결과, 다운로드 기록을 로컬 JSON 파일로 저장 |
-| **Global Shortcut**| Electron `globalShortcut` | 어떤 작업 중에도 `Option` 키 2회, `Cmd+1~4` 단축키를 눌렀을 때 백그라운드에서 즉시 도넛 UI를 팝업하기 위한 모듈 |
+| **Sync** | Canvas / LearningX API | 별도 브라우저 없이 Electron 로그인 세션으로 e-Campus API를 직접 호출해 목록을 가져오고, 강의자료는 열 때 내려받음 |
+| **Local Storage** | JSON files | 설정, 시간표, 동기화 결과를 로컬 JSON 파일로 저장 |
+| **Global Shortcut**| Electron `globalShortcut` | 어떤 작업 중에도 `Option + Space`를 누르고 있는 동안 백그라운드에서 즉시 도넛 UI를 팝업하기 위한 모듈 |
 | **Security** | Electron `safeStorage` | e-Campus ID/PW를 OS 암호화 기능으로 암호화해 `credentials.enc`에 저장 |
 | **Build & Deploy** | `electron-builder` | 최종 사용자가 쉽게 다운로드하여 설치할 수 있도록 `.dmg` (Mac) 및 `.exe` (Windows) 설치 파일 빌드 자동화 |
 
@@ -62,7 +61,6 @@
 * **Main 도넛 (`Option + Space` / `Ctrl + Alt + D` 입력)**
   * 화면 중앙에 4개의 메인 섹터(강의자료, 공지, 과제, 동영상)를 가진 도넛 UI가 등장합니다. 
   * 마우스 호버 시 각 기능의 퀵 뷰(Quick View)가 활성화됩니다.
-* **Sub 도넛 (`Cmd(Ctrl + Alt) + 1 ~ 4)**
-  * 각 단축키에 따라 동적으로 도넛의 요소가 변경됩니다.
-  * **`Cmd + 1` (강의자료)**: 등록된 수강 과목(최대 7개)이 도넛 섹터가 되며, 호버 시 해당 과목의 로컬 디렉토리 구조를 시각화합니다.
-  * **`Cmd + 2` (과제)** / **`Cmd + 3` (미시청 동영상)** / **`Cmd + 4` (공지 요약)** 으로 매끄럽게 전환됩니다.
+* **Sub 도넛 (Main 도넛 가운데 심볼 클릭)**
+  * 단축키를 누른 채 도넛 가운데를 누를 때마다 강의자료 → 과제 → 동영상 → Main 순으로 도넛이 바뀝니다.
+  * 수강 과목이 도넛 섹터가 되며, 과목 위에서 단축키를 떼면 그 과목의 목록이 열립니다.

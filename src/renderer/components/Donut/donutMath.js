@@ -1,4 +1,4 @@
-function polarToXY(cx, cy, r, angleDeg) {
+export function polarToXY(cx, cy, r, angleDeg) {
   const rad = ((angleDeg - 90) * Math.PI) / 180
   return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
 }
@@ -8,11 +8,13 @@ export function getSectorPath(cx, cy, innerR, outerR, startAngle, endAngle) {
   const o2 = polarToXY(cx, cy, outerR, endAngle)
   const i1 = polarToXY(cx, cy, innerR, endAngle)
   const i2 = polarToXY(cx, cy, innerR, startAngle)
+  // 섹터가 반원보다 크면(과목이 1개뿐일 때) 큰 호를 그려야 한다
+  const largeArc = endAngle - startAngle > 180 ? 1 : 0
   return [
     `M ${o1.x} ${o1.y}`,
-    `A ${outerR} ${outerR} 0 0 1 ${o2.x} ${o2.y}`,
+    `A ${outerR} ${outerR} 0 ${largeArc} 1 ${o2.x} ${o2.y}`,
     `L ${i1.x} ${i1.y}`,
-    `A ${innerR} ${innerR} 0 0 0 ${i2.x} ${i2.y}`,
+    `A ${innerR} ${innerR} 0 ${largeArc} 0 ${i2.x} ${i2.y}`,
     'Z'
   ].join(' ')
 }

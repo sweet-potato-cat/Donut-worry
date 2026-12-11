@@ -8,7 +8,8 @@ import {
   dialog,
   Tray,
   Menu,
-  nativeImage
+  nativeImage,
+  nativeTheme
 } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
@@ -82,10 +83,11 @@ function createPreferencesWindow() {
     minWidth: 560,
     minHeight: 440,
     title: '환경설정',
-    backgroundColor: '#1c1c1e',
+    // 창이 뜨는 순간 시스템 테마와 다른 색이 번쩍이지 않게 맞춘다
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1e1e1e' : '#ececec',
     autoHideMenuBar: true,
     ...(process.platform === 'darwin'
-      ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 16 } }
+      ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 14, y: 14 } }
       : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -146,17 +148,6 @@ function hideDonutWindow() {
   mainWindow.hide()
 }
 
-let subDonutHeldIndex = null
-
-function showSubDonutWindow(index) {
-  if (!mainWindow) return
-  mainWindow.setAlwaysOnTop(true)
-  mainWindow.setSize(DONUT_SIZE, DONUT_SIZE)
-  positionWindowAtCursor()
-  mainWindow.webContents.send('subdonut:open', { index, cursor: getCursorPointInWindow() })
-  mainWindow.show()
-}
-
 // 메뉴바 아이콘에서 도넛 단축키 자체를 껐다 켰다 할 수 있게 함
 // (다른 앱과 단축키가 충돌하거나 잠깐 방해받고 싶지 않을 때 앱을 끄지 않고도 끌 수 있도록)
 function setDonutEnabled(enabled) {
@@ -164,7 +155,6 @@ function setDonutEnabled(enabled) {
   if (!enabled) {
     // 끄는 순간 눌려 있던 조합/열려 있던 도넛 창 상태를 모두 정리
     donutHeld = false
-    subDonutHeldIndex = null
     heldKeys.clear()
     hideDonutWindow()
   }
@@ -219,20 +209,6 @@ function getHoldCombo() {
     .filter((code) => code !== undefined)
 }
 
-// Sub 도넛(강의자료/과제/동영상)도 Main 도넛과 동일하게 누르고 있는 동안만 표시
-const SUB_HOLD_COMBOS =
-  process.platform === 'darwin'
-    ? [
-        { index: 0, keys: [UiohookKey.Meta, UiohookKey[1]] },
-        { index: 1, keys: [UiohookKey.Meta, UiohookKey[2]] },
-        { index: 2, keys: [UiohookKey.Meta, UiohookKey[3]] }
-      ]
-    : [
-        { index: 0, keys: [UiohookKey.Ctrl, UiohookKey.Alt, UiohookKey[1]] },
-        { index: 1, keys: [UiohookKey.Ctrl, UiohookKey.Alt, UiohookKey[2]] },
-        { index: 2, keys: [UiohookKey.Ctrl, UiohookKey.Alt, UiohookKey[3]] }
-      ]
-
 function isComboActive(keys) {
   return keys.every((key) => heldKeys.has(key))
 }
@@ -251,14 +227,6 @@ function registerHoldListener() {
       donutHeld = true
       showDonutWindow()
     }
-
-    if (subDonutHeldIndex === null) {
-      const combo = SUB_HOLD_COMBOS.find((c) => isComboActive(c.keys))
-      if (combo) {
-        subDonutHeldIndex = combo.index
-        showSubDonutWindow(combo.index)
-      }
-    }
   })
 
   uIOhook.on('keyup', (e) => {
@@ -268,11 +236,6 @@ function registerHoldListener() {
     if (donutHeld && !isHoldComboActive()) {
       donutHeld = false
       mainWindow?.webContents.send('main:confirm')
-    }
-
-    if (subDonutHeldIndex !== null && !isComboActive(SUB_HOLD_COMBOS[subDonutHeldIndex].keys)) {
-      subDonutHeldIndex = null
-      mainWindow?.webContents.send('subdonut:confirm')
     }
   })
 
@@ -298,12 +261,20 @@ function registerWindowIpc() {
   ipcMain.on('window:show-page', () => {
     if (!mainWindow) return
     // 페이지는 도넛 팝업과 달리 계속 참고하며 다른 창과 오가는 실제 콘텐츠이므로
-    // 항상 위에 떠 있으면 안 됨 (다시 도넛을 열 때 showDonutWindow/showSubDonutWindow가
+    // 항상 위에 떠 있으면 안 됨 (다시 도넛을 열 때 showDonutWindow가
     // alwaysOnTop을 되돌려놓는다)
     mainWindow.setAlwaysOnTop(false)
     const { width, height } = getPageSize()
     mainWindow.setSize(width, height)
     mainWindow.center()
+    // 도넛은 "항상 위" 레벨이라 우리 앱이 활성 앱이 아니어도 보이지만, 방금 그 레벨을
+    // 내렸으므로 여기서 앱과 창을 직접 앞으로 가져오지 않으면 페이지가 현재 활성
+    // 앱의 창 뒤에 깔려 "키를 떼자 다 사라진 것"처럼 보인다 (도넛을 누르고 있는 동안
+    // 다른 앱이 같은 단축키에 반응해 활성화되거나, 애초에 활성화를 넘겨받지 못한 경우)
+    app.focus({ steal: true })
+    mainWindow.show()
+    mainWindow.moveTop()
+    mainWindow.focus()
   })
 }
 

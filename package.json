@@ -8,24 +8,18 @@
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
-    "scrape:sandbox": "node src/scraper/ecampus-sandbox.mjs",
-    "scrape:live": "node src/scraper/ecampus-sandbox.mjs --live",
-    "scrape:download": "node src/scraper/ecampus-sandbox.mjs --live --download",
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "postinstall": "electron-builder install-app-deps",
-    "stage:playwright": "node scripts/stage-playwright-browser.mjs",
-    "build:unpack": "npm run build && npm run stage:playwright && electron-builder --dir",
-    "build:win": "npm run build && npm run stage:playwright && electron-builder --win",
-    "build:mac": "npm run build && npm run stage:playwright && electron-builder --mac",
-    "build:linux": "npm run build && npm run stage:playwright && electron-builder --linux"
+    "build:unpack": "npm run build && electron-builder --dir",
+    "build:win": "npm run build && electron-builder --win",
+    "build:mac": "npm run build && electron-builder --mac",
+    "build:linux": "npm run build && electron-builder --linux"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
-    "playwright": "^1.61.1",
-    "react-icons": "^5.6.0",
     "uiohook-napi": "^1.5.5"
   },
   "devDependencies": {
@@ -42,6 +36,7 @@
     "prettier": "^3.7.4",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
+    "react-icons": "^5.6.0",
     "vite": "^7.2.6"
   },
   "allowScripts": {

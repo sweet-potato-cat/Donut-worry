@@ -5,6 +5,16 @@ export default function AccountTab({ accent, border, muted }) {
   const [id, setId] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState(null)
+  const [session, setSession] = useState(null)
+  const [sessionBusy, setSessionBusy] = useState(false)
+
+  const runSessionAction = (channel) => {
+    setSessionBusy(true)
+    window.electron?.ipcRenderer
+      .invoke(channel)
+      .then((s) => setSession(s))
+      .finally(() => setSessionBusy(false))
+  }
 
   const refreshStatus = () => {
     window.electron?.ipcRenderer.invoke('credentials:get').then((s) => setStatus(s))
@@ -12,6 +22,7 @@ export default function AccountTab({ accent, border, muted }) {
 
   useEffect(() => {
     refreshStatus()
+    window.electron?.ipcRenderer.invoke('auth:status').then((s) => setSession(s))
   }, [])
 
   const handleSave = () => {
@@ -50,9 +61,37 @@ export default function AccountTab({ accent, border, muted }) {
   return (
     <div>
       <div style={{ padding: '4px 0 16px' }}>
+        <div style={{ fontSize: 14, fontWeight: 700 }}>e-campus 로그인 상태</div>
+        <div style={{ fontSize: 12, color: muted, marginTop: 4, lineHeight: 1.6 }}>
+          한 번 로그인하면 앱을 껐다 켜도 로그인이 유지돼요.
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
+          <span style={{ fontSize: 13 }}>
+            {session === null ? '확인 중…' : session.loggedIn ? '로그인됨' : '로그인 안 됨'}
+          </span>
+          <button
+            onClick={() => runSessionAction(session?.loggedIn ? 'auth:logout' : 'auth:login')}
+            disabled={session === null || sessionBusy}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 10,
+              border: `1px solid ${border}`,
+              background: 'transparent',
+              color: muted,
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: session === null || sessionBusy ? 'default' : 'pointer'
+            }}
+          >
+            {session?.loggedIn ? '로그아웃' : '로그인'}
+          </button>
+        </div>
+      </div>
+
+      <div style={{ padding: '4px 0 16px' }}>
         <div style={{ fontSize: 14, fontWeight: 700 }}>e-campus 자동로그인</div>
         <div style={{ fontSize: 12, color: muted, marginTop: 4, lineHeight: 1.6 }}>
-          경희대 계정을 저장해두면 새로고침 시 세션이 만료돼도 로그인 창을 띄우지 않고 자동으로
+          경희대 계정을 저장해두면 로그인이 만료돼도 로그인 창을 띄우지 않고 자동으로 다시
           로그인해요. 비밀번호는 이 기기의 키체인에 암호화되어 저장되고, 다른 곳으로 전송되지
           않아요.
         </div>

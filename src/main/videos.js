@@ -1,18 +1,13 @@
 /**
- * videos.js — scraper-output/weekly-learning-videos.json 읽기 전담
+ * videos.js — 동기화가 저장한 주차학습 동영상 목록 읽기 전담
  * core.js에서만 호출됨.
  */
 
 import fs from 'fs'
-import path from 'path'
-import { app, shell } from 'electron'
+import { shell } from 'electron'
+import { DATA_FILES } from './paths.js'
 
-// process.cwd() 기준 상대 경로였던 걸 courses.js와 같은 절대 경로 기준으로 맞춤
-const VIDEOS_PATH = path.join(
-  app.getPath('userData'),
-  'scraper-output',
-  'weekly-learning-videos.json'
-)
+const VIDEOS_PATH = DATA_FILES.videos
 
 function readVideos() {
   if (!fs.existsSync(VIDEOS_PATH)) return []

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BiLoaderAlt } from 'react-icons/bi'
-import { iconForFile } from '../../utils/fileIcons'
+import CourseFileRow from '../common/CourseFileRow'
 
 const PANEL_SIZE = 400
 
@@ -23,8 +23,8 @@ export default function CourseFileList({ courseName, color }) {
     }
   }, [courseName])
 
-  const openFile = (filePath) => {
-    window.electron?.ipcRenderer.invoke('course:openFile', { filePath })
+  const markDownloaded = (id) => {
+    setFiles((prev) => prev.map((file) => (file.id === id ? { ...file, downloaded: true } : file)))
   }
 
   return (
@@ -75,33 +75,11 @@ export default function CourseFileList({ courseName, color }) {
             <span>불러오는 중…</span>
           </div>
         ) : files.length === 0 ? (
-          <div style={emptyStateStyle}>다운로드된 파일이 없습니다</div>
+          <div style={emptyStateStyle}>올라온 강의자료가 없습니다</div>
         ) : (
-          files.map((file) => {
-            const Icon = iconForFile(file.name)
-            return (
-              <div
-                key={file.path}
-                onClick={() => openFile(file.path)}
-                style={fileRowStyle}
-                onMouseEnter={(e) => (e.currentTarget.style.background = '#f7f7f7')}
-                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-              >
-                <Icon size={18} color="#999" style={{ flexShrink: 0 }} />
-                <span
-                  style={{
-                    fontSize: 13,
-                    color: '#3a3a3a',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap'
-                  }}
-                >
-                  {file.name}
-                </span>
-              </div>
-            )
-          })
+          files.map((file) => (
+            <CourseFileRow key={file.id} file={file} onDownloaded={markDownloaded} />
+          ))
         )}
       </div>
 
@@ -119,14 +97,4 @@ const emptyStateStyle = {
   height: '100%',
   color: '#bbb',
   fontSize: 13
-}
-
-const fileRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 10,
-  padding: '10px 10px',
-  borderRadius: 10,
-  cursor: 'pointer',
-  transition: 'background 0.1s ease'
 }

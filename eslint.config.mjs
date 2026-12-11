@@ -5,7 +5,9 @@ import eslintPluginReactHooks from 'eslint-plugin-react-hooks'
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
-  { ignores: ['**/node_modules', '**/dist', '**/out'] },
+  {
+    ignores: ['**/node_modules', '**/dist', '**/out', 'scraper-output*', '.playwright-user-data']
+  },
   eslint,
   eslintPluginReact.configs.flat.recommended,
   eslintPluginReact.configs.flat['jsx-runtime'],
@@ -14,7 +16,9 @@ export default [
       react: {
         version: 'detect'
       }
-    }
+    },
+    // PropTypes를 쓰지 않는 프로젝트라 검사 자체를 끈다
+    rules: { 'react/prop-types': 'off' }
   },
   {
     files: ['**/*.{js,jsx}'],

@@ -14,7 +14,6 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { uIOhook, UiohookKey } from 'uiohook-napi'
 import { registerIpcHandlers } from './ipc.js'
-import { stopSync } from './courses.js'
 import { getMainHotkey } from './settings.js'
 import { startScheduler, stopScheduler } from './scheduler.js'
 
@@ -187,7 +186,7 @@ function buildTrayMenu() {
 }
 
 // 패키징된 앱에서는 resources가 app.asar 밖에 실제 파일로 존재하고,
-// 개발 중에는 프로젝트 소스를 그대로 가리킨다 (courses.js의 resolveScraperEntry와 동일한 패턴)
+// 개발 중에는 프로젝트 소스를 그대로 가리킨다
 function resolveTrayIconPath() {
   return app.isPackaged
     ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'icon.png')
@@ -343,6 +342,5 @@ app.on('window-all-closed', () => {
 app.on('will-quit', () => {
   globalShortcut.unregisterAll()
   uIOhook.stop()
-  stopSync()
   stopScheduler()
 })

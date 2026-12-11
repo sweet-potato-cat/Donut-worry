@@ -13,7 +13,7 @@
 ## 🛠️ 주요 기능 (Key Features)
 
 ### 1. 강의 자료 자동 정제 및 다운로드
-* e-Campus 웹사이트에서 강의 자료를 스크래핑합니다.
+* e-Campus(Canvas) API로 강의자료·과제·동영상·공지 목록을 가져옵니다.
 * 의미 없는 파일명(ex: `20260124.pdf`)을 지정된 규칙(`[과목명]~~~.pdf`)으로 변환 후 과목별 디렉토리에 자동 분류 저장합니다.
 
 ### 2. 공지사항 분류 기능 및 마감 임박 순 정렬
@@ -37,14 +37,13 @@
 <div id="badges">
   <img src="https://img.shields.io/badge/Electron-47848F?style=for-the-badge&logo=electron&logoColor=white"/>
   <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB"/>
-  <img src="https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white"/>
 </div>
 
 | 분류 | 기술 스택 | 선택 이유 (Rethinking) |
 | :--- | :--- | :--- |
 | **App Framework** | Electron + React | 웹 기술(HTML/CSS/JS)을 활용하여 독창적인 도넛 형태의 UI를 크로스플랫폼(Mac/Windows) 환경에서 유연하게 구현하기 위해 채택 |
-| **Scraper** | Playwright | e-Campus의 세션 유지 및 강의 자료/동영상 트래킹을 가장 안정적으로 자동화할 수 있는 강력한 브라우저 자동화 도구 |
-| **Local Storage** | JSON files | 설정, 시간표, 스크래핑 결과, 다운로드 기록을 로컬 JSON 파일로 저장 |
+| **Sync** | Canvas / LearningX API | 별도 브라우저 없이 Electron 로그인 세션으로 e-Campus API를 직접 호출해 목록을 가져오고, 강의자료는 열 때 내려받음 |
+| **Local Storage** | JSON files | 설정, 시간표, 동기화 결과를 로컬 JSON 파일로 저장 |
 | **Global Shortcut**| Electron `globalShortcut` | 어떤 작업 중에도 `Option` 키 2회, `Cmd+1~4` 단축키를 눌렀을 때 백그라운드에서 즉시 도넛 UI를 팝업하기 위한 모듈 |
 | **Security** | Electron `safeStorage` | e-Campus ID/PW를 OS 암호화 기능으로 암호화해 `credentials.enc`에 저장 |
 | **Build & Deploy** | `electron-builder` | 최종 사용자가 쉽게 다운로드하여 설치할 수 있도록 `.dmg` (Mac) 및 `.exe` (Windows) 설치 파일 빌드 자동화 |

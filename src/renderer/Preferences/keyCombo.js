@@ -104,7 +104,7 @@ export function codeToUiohookKey(code) {
   return STATIC_CODE_MAP[code]
 }
 
-export function isModifierKey(name) {
+function isModifierKey(name) {
   return MODIFIER_NAMES.has(name)
 }
 

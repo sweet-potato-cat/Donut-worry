@@ -1,4 +1,4 @@
-export function polarToXY(cx, cy, r, angleDeg) {
+function polarToXY(cx, cy, r, angleDeg) {
   const rad = ((angleDeg - 90) * Math.PI) / 180
   return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
 }
@@ -13,7 +13,7 @@ export function getSectorPath(cx, cy, innerR, outerR, startAngle, endAngle) {
     `A ${outerR} ${outerR} 0 0 1 ${o2.x} ${o2.y}`,
     `L ${i1.x} ${i1.y}`,
     `A ${innerR} ${innerR} 0 0 0 ${i2.x} ${i2.y}`,
-    'Z',
+    'Z'
   ].join(' ')
 }
 
